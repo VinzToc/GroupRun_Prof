@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.3.1",
+  "date": "2026-11-30",
+  "items": [
+   "Répartition des coureurs : nom sur une seule ligne (tronqué si trop long), prénom en dessous.",
+   "Alignement des zones de saisie."
+  ]
+ },
+ {
   "v": "0.3.0",
   "date": "2026-11-30",
   "items": [

@@ -197,7 +197,7 @@ $('bHDel').onclick=()=>{const c=courseSel();if(!c||!confirm('Supprimer cette cou
 const KR='grouprun_recus';let recus=RP.ls.get(KR,[]);
 function trouve(L,nom,prenom,classe){const n=EPS.norm,a=L.filter(e=>n(e.nom)===n(nom)&&n(e.prenom)===n(prenom)),b=a.length?a:L.filter(e=>n(e.nom)===n(prenom)&&n(e.prenom)===n(nom));
  if(b.length>1&&classe){const c=b.filter(e=>n(e.classe)===n(classe));if(c.length===1)return c[0]}return b.length===1?b[0]:null}
-async function recevoir(txt){const o=RP.qrDecode(txt);if(!o)return{warn:1,t:'❌ Ce n\'est pas un QR code GroupRun'};
+async function recevoir(txt){const o=RP.qrDecode(txt);if(!o)return{warn:1,t:'❌ Ce n\'est pas un QR code BinomRun'};
  const L=await EPS.all(),P={nom:o.s||'Binôme',piste:+o.p||200,plot:+o.pl||0,tol:o.tol>=0?+o.tol:5,series:+o.n||1},msg=[];let warn=0;
  for(const c of o.c){const[nom,prenom,classe,obs,duree,vitesse,ser]=c,e=trouve(L,nom,prenom,classe),r={nom,prenom,classe,gnom:'Binôme',duree:+duree||0,vitesse:+vitesse||0,st:'stop'};let n=0,neuf=0;
   for(const[i,t,laps,plots]of ser||[]){const s={laps,plots,t:t*1000,marks:[],fin:true},lg=RP.ligne(r,s,i,P,{date:o.d,heure:o.h,extra:{Observateur:obs||'',Source:'Élève (QR)'}}),k=[nom,prenom,o.d,o.h,i].join('|').toLowerCase();
