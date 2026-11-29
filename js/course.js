@@ -13,7 +13,7 @@ function parseDur(v){v=String(v??'').trim().replace(',','.');if(!v)return 0;
  if(v.includes(':')){const p=v.split(':').map(x=>parseFloat(x)||0);return Math.round(p.reduce((a,b)=>a*60+b,0))}
  const n=parseFloat(v);return isFinite(n)&&n>0?Math.round(n*60):0}
 const durTxt=s=>s?fmt(s*1000):'';
-const lapTxt=ms=>{if(!isFinite(ms)||ms<=0)return'—';const s=ms/1000;return s<60?Math.round(s)+'″':Math.floor(s/60)+'′'+pad(Math.round(s%60))+'″'};
+const lapTxt=ms=>{if(!isFinite(ms)||ms<=0)return'—';const s=Math.round(ms/1000);return s<60?s+'″':Math.floor(s/60)+'′'+pad(s%60)+'″'};
 const nf=(x,d=1)=>(isFinite(x)?x:0).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mTxt=m=>Math.round(m).toLocaleString('fr-FR')+' m';
 const kmh=(m,ms)=>ms>0?m/(ms/1000)*3.6:0;
@@ -69,23 +69,28 @@ function bilan(r,s,P){const d=dist(s,P),v=kmh(d,s.t),o={d,v,ms:s.t,tours:s.laps,
  else{o.code='na';o.txt='Sans objectif'}
  return o}
 /* Verdict en direct (pendant la course) */
-function direct(r,P,t){const s=cur(r),tol=P.tol>=0?P.tol:5;
+/* Temps du tour en cours (depuis le dernier tour compté) */
+const tourEnCours=(r,s,t)=>{const T=s.marks.filter(m=>m[2]==='t');return el(r,t)-(T.length?T[T.length-1][1]:0)};
+/* o.retour (ms) : après ce délai sans nouveau passage, on revient au rappel « tour cible · tour en cours » */
+function direct(r,P,t,o){const s=cur(r),tol=P.tol>=0?P.tol:5,run=r.st==='run'||r.st==='pause';
+ const rappel=()=>{const tc=tourEnCours(r,s,t),T=tours(s);return{code:'',txt:r.vitesse>0?'🎯 Tour cible '+lapTxt(cibleTour(r,P))+' · en cours '+lapTxt(tc):T.length?'Dernier tour '+lapTxt(T[T.length-1])+' · en cours '+lapTxt(tc):'Tour en cours '+lapTxt(tc)}};
  if(r.st==='idle')return{code:'',txt:r.vitesse>0?'Tour cible '+lapTxt(cibleTour(r,P)):'Prêt'};
  if(r.st==='ready')return{code:'',txt:'Récup terminée · touchez pour partir'};
  if(s.fin||r.st==='stop'){const b=bilan(r,s,P);return{code:b.code,txt:(b.code==='ok'?'✅ ':b.code==='na'?'':'⚠️ ')+b.txt+(b.ecart!=null&&['ok','plus','moins'].includes(b.code)?' ('+(b.ecart>0?'+':'')+nf(b.ecart,0)+' %)':'')}}
- const a=avance(r,P,s);if(a==null)return{code:'',txt:r.vitesse>0?'Tour cible '+lapTxt(cibleTour(r,P)):'En course'};
+ const a=avance(r,P,s);if(a==null)return run?rappel():{code:'',txt:'En course'};
+ if(o&&o.retour&&el(r,t)-s.marks[s.marks.length-1][1]>o.retour)return rappel();
  const cT=cibleTour(r,P),lim=cT*tol/100,sec=Math.round(Math.abs(a)/1000);
  if(Math.abs(a)<=Math.max(lim,1500))return{code:'ok',txt:'✅ Dans le rythme'};
  return a>0?{code:'plus',txt:'⏩ '+sec+' s d\'avance'}:{code:'moins',txt:'⏪ '+sec+' s de retard'}}
 /* Ligne d'enregistrement (même format pour le prof et l'élève → feuille « grouprun ») */
-function ligne(r,s,i,P,x){const b=bilan(r,s,P);return Object.assign({Date:x.date||today(),Heure:x.heure||heure(),Projet:P.nom||'',Groupe:r.gnom||'',
+function ligne(r,s,i,P,x){const b=bilan(r,s,P);return Object.assign({Date:x.date||today(),Heure:x.heure||heure(),'Séance':P.nom||'',Groupe:r.gnom||'',
  'Série':(P.series||1)>1?(i+1)+'/'+P.series:'Unique','Piste (m)':P.piste,'Durée':fmt(s.t),'Durée (s)':Math.round(s.t/1000),Tours:s.laps,Plots:s.plots,
  'Distance (m)':Math.round(b.d),'Vitesse (km/h)':Math.round(b.v*10)/10,'Obj. durée':durTxt(r.duree)||'—','Obj. vitesse (km/h)':r.vitesse>0?r.vitesse:'—',
  'Écart vitesse (%)':b.ecart!=null?Math.round(b.ecart*10)/10:'—','Respect du projet':b.txt},x.extra||{})}
 
 /* ── tuile ── h = {tap(r), long(r), moins(r), plus(r), plot(r)} ; renvoie {el, up(t)} */
 const ST={idle:'Prêt',run:'Course',pause:'Pause',recup:'Récup',ready:'Départ !',stop:'Arrêt'};
-function tile(r,P,h,xl){const d=document.createElement('div');d.className='rt'+(xl?' xl':'');d.style.setProperty('--gc',r.couleur||'#888');
+function tile(r,P,h,xl,opt){const d=document.createElement('div');d.className='rt'+(xl?' xl':'');d.style.setProperty('--gc',r.couleur||'#888');
  const np=plotsTour(P);
  d.innerHTML=`<div class="h"><div class="nm">${esc(r.prenom)} ${esc((r.nom||'').toUpperCase())}<small>${esc(r.gnom||'')}${r.classe?' · '+esc(r.classe):''}</small></div><span class="st"></span></div>
  <div class="ch"><b>0:00</b><span></span></div>
@@ -112,7 +117,7 @@ function tile(r,P,h,xl){const d=document.createElement('div');d.className='rt'+(
   const v=kmh(ds,r.st==='recup'||s.fin?s.t:e);E.vm.textContent=ds?nf(v)+' km/h':'— km/h';
   const cd=cibleDist(r);E.ob.textContent=(r.vitesse>0?'obj '+nf(r.vitesse)+' km/h':'')+(cd?' · '+mTxt(cd):r.duree>0&&!(r.vitesse>0)?'obj '+durTxt(r.duree):'');
   const pr=r.duree>0?Math.min(1,e/(r.duree*1000)):cd?Math.min(1,ds/cd):0;E.pg.style.width=(r.st==='recup'?100:pr*100)+'%';
-  const dv=direct(r,P,t);E.pj.className='pj '+(dv.code||'');E.pj.textContent=dv.txt;
+  const dv=direct(r,P,t,opt);E.pj.className='pj '+(dv.code||'');E.pj.textContent=dv.txt;
   if(E.pq)E.pq.textContent=s.plots+'/'+np}
  return{el:d,up,flash(){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}}}
 

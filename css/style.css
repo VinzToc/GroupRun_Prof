@@ -54,11 +54,14 @@ select:focus,input:focus,.btn:focus-visible,button:focus-visible{outline:2px sol
 /* Groupes */
 .grp{border:1px solid var(--bd);border-left:6px solid var(--gc,#888);border-radius:14px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,.04)}
 .grp .gh{display:flex;gap:8px;align-items:center}.grp .gh input[type=text]{flex:1;min-width:0}
-.grp .fg{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.grp .fg{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));align-items:end}
+.grp .fg label{white-space:nowrap}
+.ck{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--tx);cursor:pointer;margin:0 0 2px}.ck input{width:22px;height:22px;min-height:0;accent-color:var(--c2);margin:0}
+.gt .btn{margin-left:auto}
 .grp .calc{margin-top:8px;font-size:.82rem;color:var(--mut);display:flex;gap:6px 14px;flex-wrap:wrap}.grp .calc b{color:var(--tx)}
 .aff{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .aff>div{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--bd);border-left:5px solid var(--gc,transparent)}
-.aff>div span{flex:1;min-width:0;font-weight:700;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aff>div .an{flex:1;min-width:0;line-height:1.2}.aff>div .an b{display:block;font-size:.92rem;font-weight:800;overflow-wrap:anywhere}.aff>div .an small{display:block;font-size:.78rem;color:var(--mut);font-weight:600;overflow-wrap:anywhere}
 .aff>div select{min-height:36px;padding:6px 8px;font-size:.85rem;max-width:140px}
 .aff>div.abs{opacity:.45}
 
