@@ -1,0 +1,189 @@
+/* GroupRun Prof — suivi des courses d'un groupe ou d'une classe. Données : feuille « grouprun » de Mes Apps EPS (mode lignes). */
+(function(){
+const APP='grouprun',$=id=>document.getElementById(id),{esc,nf,fmt,durTxt,parseDur,lapTxt,mTxt,toast}=RP;
+const K={cfg:'grouprun_prof',run:'grouprun_course',hist:'grouprun_hist'};
+let ELEVES=[],cfg=RP.ls.get(K.cfg,{projets:[],pid:'',classe:''}),race=RP.ls.get(K.run,null),hist=RP.ls.get(K.hist,[]),T=[];
+
+/* ───────── projets ───────── */
+function projetDefaut(nom){return{id:RP.uid(),nom:nom||'Course en durée',piste:200,plot:20,tol:5,depart:'commun',temps:'commun',duree:720,arret:'individuel',format:'unique',series:3,recup:120,
+ groupes:[{id:RP.uid(),nom:'Groupe 1',couleur:RP.COUL[0],vitesse:9,duree:600},{id:RP.uid(),nom:'Groupe 2',couleur:RP.COUL[1],vitesse:11,duree:720},{id:RP.uid(),nom:'Groupe 3',couleur:RP.COUL[2],vitesse:13,duree:720}],aff:{}}}
+if(!cfg.projets.length){cfg.projets.push(projetDefaut());cfg.pid=cfg.projets[0].id}
+const PJ=()=>cfg.projets.find(p=>p.id===cfg.pid)||cfg.projets[0];
+const saveCfg=()=>RP.ls.set(K.cfg,cfg);
+const nSeries=P=>P.format==='series'?Math.max(2,P.series|0):1;
+const objG=(P,g)=>({duree:P.temps==='commun'?P.duree:P.temps==='individuel'?(g&&g.duree)||0:0,vitesse:(g&&g.vitesse)||0});
+
+function drawPj(){const P=PJ();
+ $('selPj').innerHTML=cfg.projets.map(p=>`<option value="${p.id}"${p.id===P.id?' selected':''}>${esc(p.nom)}</option>`).join('');
+ $('pNom').value=P.nom;$('pPiste').value=P.piste;$('pPlot').value=P.plot;$('pTol').value=P.tol;$('pDuree').value=durTxt(P.duree);$('pSeries').value=P.series;$('pRecup').value=durTxt(P.recup);
+ document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',P[s.dataset.k]===b.dataset.v)));
+ hints();drawG();drawAff()}
+function hints(){const P=PJ(),n=RP.plotsTour(P);
+ $('hPlot').textContent=n?`${n} plots par tour de ${P.piste} m (un plot tous les ${P.plot} m) : le bouton « Plot » de chaque tuile ajoute ${P.plot} m.`:'Sans plots : seuls les tours complets sont comptés.';
+ $('hDep').textContent=P.depart==='commun'?'Tous les coureurs partent ensemble avec le bouton ▶ Départ.':'Chaque coureur part quand vous touchez sa tuile.';
+ $('wDuree').hidden=P.temps!=='commun';$('wSeries').hidden=P.format!=='series';
+ $('hArr').textContent=P.arret==='commun'?(P.temps==='commun'&&P.depart==='commun'?'Tous les chronos s\'arrêtent ensemble à la fin de la durée commune (ou avec ⏹ Arrêt général).':'Le bouton ⏹ Arrêt général arrête tous les chronos en même temps.')
+  :'Chaque chrono s\'arrête seul à la fin de sa durée, ou par un appui long sur la tuile.'}
+function lirePj(){const P=PJ();P.nom=$('pNom').value.trim()||'Projet';P.piste=Math.max(10,+$('pPiste').value||200);P.plot=Math.max(0,+$('pPlot').value||0);
+ P.tol=Math.max(0,+$('pTol').value||0);P.duree=parseDur($('pDuree').value)||P.duree;P.series=Math.max(2,+$('pSeries').value||3);P.recup=parseDur($('pRecup').value);
+ saveCfg();$('selPj').options[$('selPj').selectedIndex].textContent=P.nom;hints();drawGcalc()}
+['pNom','pPiste','pPlot','pTol','pDuree','pSeries','pRecup'].forEach(i=>$(i).addEventListener('change',lirePj));
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PJ()[s.dataset.k]=b.dataset.v;saveCfg();drawPj()}));
+$('selPj').onchange=()=>{cfg.pid=$('selPj').value;saveCfg();drawPj()};
+$('bPjNew').onclick=()=>{const p=projetDefaut('Nouveau projet');cfg.projets.push(p);cfg.pid=p.id;saveCfg();drawPj();$('pNom').select()};
+$('bPjDup').onclick=()=>{const p=JSON.parse(JSON.stringify(PJ()));p.id=RP.uid();p.nom+=' (copie)';cfg.projets.push(p);cfg.pid=p.id;saveCfg();drawPj()};
+$('bPjDel').onclick=()=>{if(cfg.projets.length<2)return toast('Il faut garder au moins un projet.',1);if(!confirm('Supprimer le projet « '+PJ().nom+' » ?'))return;
+ cfg.projets=cfg.projets.filter(p=>p.id!==cfg.pid);cfg.pid=cfg.projets[0].id;saveCfg();drawPj()};
+
+/* ───────── groupes ───────── */
+function calcG(P,g){const o=objG(P,g),out=[];
+ if(o.vitesse>0){const tt=RP.cibleTour(o,P);out.push(`Tour <b>${lapTxt(tt)}</b>`);const np=RP.plotsTour(P);if(np)out.push(`Plot <b>${nf(tt/np/1000,1)} s</b>`)}
+ if(o.vitesse>0&&o.duree>0){const d=o.vitesse/3.6*o.duree,tr=Math.floor(d/P.piste),pl=P.plot>0?Math.round((d-tr*P.piste)/P.plot):0;out.push(`Distance cible <b>${mTxt(d)}</b> (${tr} tours${pl?' + '+pl+' plots':''})`)}
+ if(o.duree>0)out.push(`Durée <b>${durTxt(o.duree)}</b>`);
+ return out.join('<span>·</span>')||'Aucun objectif : course libre.'}
+function drawG(){const P=PJ();
+ $('lstG').innerHTML=P.groupes.map((g,i)=>`<div class="grp" style="--gc:${g.couleur}" data-i="${i}">
+  <div class="gh"><input type="color" value="${g.couleur}" data-f="couleur" aria-label="Couleur"><input type="text" value="${esc(g.nom)}" data-f="nom" maxlength="30" aria-label="Nom du groupe"><button class="btn r sm" data-x="${i}" aria-label="Supprimer le groupe">🗑</button></div>
+  <div class="fg"><label>Vitesse (km/h)<input type="number" step="0.5" min="0" inputmode="decimal" value="${g.vitesse||''}" data-f="vitesse" placeholder="—"></label>
+  ${P.temps==='individuel'?`<label>Durée (min ou mm:ss)<input type="text" inputmode="decimal" value="${durTxt(g.duree)}" data-f="duree" placeholder="—"></label>`:''}</div>
+  <div class="calc" data-c="${i}">${calcG(P,g)}</div></div>`).join('')||'<div class="empty">Aucun groupe : tous les élèves courent sans objectif.</div>'}
+function drawGcalc(){const P=PJ();P.groupes.forEach((g,i)=>{const c=document.querySelector(`[data-c="${i}"]`);if(c)c.innerHTML=calcG(P,g)})}
+$('lstG').addEventListener('change',e=>{const f=e.target.dataset.f,w=e.target.closest('.grp');if(!f||!w)return;const g=PJ().groupes[+w.dataset.i];
+ g[f]=f==='duree'?parseDur(e.target.value):f==='vitesse'?Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0):e.target.value;
+ if(f==='couleur')w.style.setProperty('--gc',g.couleur);saveCfg();drawGcalc();if(f!=='vitesse'&&f!=='duree')drawAff()});
+$('lstG').addEventListener('input',e=>{if(e.target.dataset.f==='couleur')e.target.closest('.grp').style.setProperty('--gc',e.target.value)});
+$('lstG').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const P=PJ(),g=P.groupes[+b.dataset.x];
+ if(!confirm('Supprimer « '+g.nom+' » ? Ses élèves passeront « sans groupe ».'))return;P.groupes.splice(+b.dataset.x,1);
+ for(const k in P.aff)if(P.aff[k]===g.id)delete P.aff[k];saveCfg();drawG();drawAff()});
+$('bGAdd').onclick=()=>{const P=PJ(),n=P.groupes.length;P.groupes.push({id:RP.uid(),nom:'Groupe '+(n+1),couleur:RP.COUL[n%RP.COUL.length],vitesse:0,duree:0});saveCfg();drawG();drawAff()};
+
+/* ───────── élèves ───────── */
+const elevesClasse=()=>{const c=cfg.classe;return ELEVES.filter(e=>!c||e.classe===c||(e.groupes||[]).includes(c)).sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'))};
+async function chargerEleves(quiet){try{ELEVES=await EPS.all()}catch(e){ELEVES=[]}
+ const C=new Set(),G=new Set();ELEVES.forEach(e=>{if(e.classe)C.add(e.classe);(Array.isArray(e.groupes)?e.groupes:[]).forEach(g=>G.add(g))});
+ const s=(a)=>[...a].sort((x,y)=>x.localeCompare(y,'fr',{numeric:true}));
+ if(cfg.classe&&!C.has(cfg.classe)&&!G.has(cfg.classe))cfg.classe='';
+ $('selCl').innerHTML=`<option value="">— Tous les élèves (${ELEVES.length}) —</option>`+(C.size?`<optgroup label="Classes">${s(C).map(c=>`<option${c===cfg.classe?' selected':''}>${esc(c)}</option>`).join('')}</optgroup>`:'')
+  +(G.size?`<optgroup label="Groupes d'enseignement">${s(G).map(c=>`<option${c===cfg.classe?' selected':''}>${esc(c)}</option>`).join('')}</optgroup>`:'');
+ $('msgEl').textContent=ELEVES.length?(quiet?'':`✅ ${ELEVES.length} élève(s) récupéré(s) depuis Mes Apps EPS.`):'⚠️ Aucun élève sur cet appareil : ouvrez Mes Apps EPS pour importer le fichier Pronote, ou chargez ici le fichier .xlsx / .csv de Mes Apps EPS.';
+ drawAff()}
+$('selCl').onchange=()=>{cfg.classe=$('selCl').value;saveCfg();drawAff()};
+$('bSync').onclick=()=>chargerEleves(false);
+$('bFile').onclick=()=>$('inFile').click();
+$('inFile').onchange=async()=>{const f=$('inFile').files[0];if(!f)return;try{const r=await EPS.importFile(f);toast(`✅ ${(r.add||0)+(r.upd||0)} élève(s) chargé(s)`);await chargerEleves(true)}catch(e){toast('❌ '+(e.message||e),1)}$('inFile').value=''};
+function drawAff(){const P=PJ(),L=elevesClasse(),G=P.groupes;
+ $('nbEl').textContent=L.length+' élève'+(L.length>1?'s':'');$('affVide').hidden=!!L.length;
+ const opt=v=>`<option value="">Sans groupe</option>`+G.map(g=>`<option value="${g.id}"${v===g.id?' selected':''}>${esc(g.nom)}</option>`).join('')+`<option value="abs"${v==='abs'?' selected':''}>🚫 Absent / dispensé</option>`;
+ $('lstAff').innerHTML=L.map(e=>{const v=P.aff[e.id]||'',g=G.find(x=>x.id===v);return`<div data-id="${esc(e.id)}" style="--gc:${g?g.couleur:'transparent'}" class="${v==='abs'?'abs':''}"><span title="${esc(e.nom+' '+e.prenom)}">${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</span><select aria-label="Groupe de ${esc(e.prenom)}">${opt(v)}</select></div>`}).join('');
+ $('selTous').innerHTML='<option value="-">Affecter tous à…</option>'+opt('-').replace(' selected','');
+ const n=L.filter(e=>P.aff[e.id]!=='abs').length;$('bPrep').textContent=`🚦 Préparer la course (${n} coureur${n>1?'s':''})`;$('bPrep').disabled=!n}
+$('lstAff').addEventListener('change',e=>{const w=e.target.closest('[data-id]');if(!w)return;const P=PJ(),v=e.target.value;if(v)P.aff[w.dataset.id]=v;else delete P.aff[w.dataset.id];saveCfg();drawAff()});
+$('selTous').onchange=()=>{const v=$('selTous').value;if(v==='-')return;const P=PJ();elevesClasse().forEach(e=>{if(v)P.aff[e.id]=v;else delete P.aff[e.id]});saveCfg();drawAff()};
+
+/* ───────── course ───────── */
+$('bPrep').onclick=()=>{lirePj();const P=PJ();
+ if(race&&!race.fin&&race.runners.some(r=>r.st!=='idle')&&!confirm('Une course est en cours. La remplacer par une nouvelle ?'))return;
+ const Pc={nom:P.nom,piste:P.piste,plot:P.plot,tol:P.tol,depart:P.depart,temps:P.temps,duree:P.duree,arret:P.arret,series:nSeries(P),recup:P.recup};
+ const sans={id:'',nom:'Sans groupe',couleur:'#8a94a8',vitesse:0,duree:0};
+ const runners=[];[...P.groupes,sans].forEach(g=>elevesClasse().filter(e=>(P.aff[e.id]||'')===g.id).forEach(e=>{const o=objG(P,g.id?g:null);
+  runners.push(RP.runner({id:e.id,nom:e.nom,prenom:e.prenom,classe:e.classe,gid:g.id,gnom:g.nom,couleur:g.couleur,duree:o.duree,vitesse:o.vitesse}))}));
+ if(!runners.length)return toast('Aucun coureur.',1);
+ race={id:RP.uid(),date:RP.today(),heure:RP.heure(),classe:cfg.classe||'Tous',P:Pc,runners,G:RP.runner({id:'G',duree:Pc.depart==='commun'&&Pc.temps==='commun'?Pc.duree:0}),fin:false};
+ saveRace();buildTiles();RP.aller('tRun')};
+const saveRace=()=>RP.ls.set(K.run,race);
+function buildTiles(){const w=$('tiles');w.innerHTML='';T=[];$('runVide').hidden=!!race;$('runOn').hidden=!race;if(!race)return;const P=race.P,gs=[];
+ race.runners.forEach(r=>{let g=gs.find(x=>x.gid===r.gid);if(!g)gs.push(g={gid:r.gid,nom:r.gnom,couleur:r.couleur,L:[],r});g.L.push(r)});
+ const H={tap,long,moins:r=>{RP.moins(r,P);act(r)},plus:r=>{if(r.st==='idle')return toast('Le coureur n\'est pas parti.',1);RP.plus(r,P,RP.now());act(r)},plot:r=>{if(r.st==='idle')return toast('Le coureur n\'est pas parti.',1);RP.plot(r,P,RP.now());act(r)}};
+ gs.forEach(g=>{const o=g.r,t=document.createElement('div');t.className='gt';
+  t.innerHTML=`<span class="dot" style="background:${g.couleur}"></span>${esc(g.nom)} <small>${g.L.length} coureur${g.L.length>1?'s':''}${o.vitesse>0?' · '+nf(o.vitesse)+' km/h · tour '+lapTxt(RP.cibleTour(o,P)):''}${o.duree>0?' · '+durTxt(o.duree):''}${RP.cibleDist(o)?' · cible '+mTxt(RP.cibleDist(o)):''}</small>`;
+  const box=document.createElement('div');box.className='tiles';w.append(t,box);
+  g.L.forEach(r=>{const x=RP.tile(r,P,H);x.r=r;T.push(x);box.appendChild(x.el)})});
+ refresh()}
+const tileOf=r=>T.find(x=>x.r===r);
+function act(r){saveRace();const x=tileOf(r);x&&x.up();bar()}
+function tap(r){const t=RP.now(),P=race.P,G=race.G;
+ if(r.st==='idle'||r.st==='ready'){if(P.depart==='commun'&&G.st!=='run')return toast('Départ commun : utilisez ▶ Départ');
+  RP.start(r,t);if(G.st==='idle'||G.st==='ready')RP.start(G,t);RP.bip(990,1);RP.eveil(true)}
+ else if(r.st==='run')RP.pause(r,t);
+ else if(r.st==='pause')RP.resume(r,t);
+ else if(r.st==='recup')return toast('Récupération en cours · appui long pour la passer');
+ else if(r.st==='stop')return toast('Course arrêtée · appui long pour la reprendre');
+ act(r)}
+function long(r){const t=RP.now(),P=race.P;
+ if(r.st==='run'||r.st==='pause'){RP.endSerie(r,P,t);RP.bip(520,2);tileOf(r).flash()}
+ else if(r.st==='stop'){if(!confirm('Reprendre la course de '+r.prenom+' ? (la tuile repasse en pause)'))return;RP.rouvrir(r);race.fin=false;if(race.G.st==='stop')race.G.st='pause'}
+ else if(r.st==='recup'){RP.nextSerie(r,t,false)}
+ else return;act(r)}
+$('bGo').onclick=()=>{const t=RP.now(),G=race.G;if(G.st==='idle'||G.st==='ready'){RP.start(G,t);race.runners.forEach(r=>{if(r.si===G.si)RP.start(r,t)})}
+ RP.bip(990,3,.12);RP.eveil(true);saveRace();refresh()};
+$('bPause').onclick=()=>{const t=RP.now(),G=race.G;
+ if(G.st==='run'){RP.pause(G,t);race.runners.forEach(r=>RP.pause(r,t))}else if(G.st==='pause'){RP.resume(G,t);race.runners.forEach(r=>{if(r.si===G.si)RP.resume(r,t)})}
+ saveRace();refresh()};
+$('bStop').onclick=()=>{if(!confirm('Arrêter tous les chronos de la série en cours ? (les élèves non partis seront marqués arrêtés)'))return;const t=RP.now();arretTous(t);RP.bip(520,3);saveRace();refresh()};
+function arretTous(t){const P=race.P,G=race.G;race.runners.forEach(r=>{if(r.st==='run'||r.st==='pause')RP.endSerie(r,P,t);else if(r.st==='idle'||r.st==='ready')r.st='stop'});
+ if(G.st==='run'||G.st==='pause'||G.st==='idle'||G.st==='ready'){if(G.st==='idle'||G.st==='ready'){G.st='pause'}RP.endSerie(G,P,t);syncRecup()}}
+/* départ commun : les coureurs en récupération se calent sur la récup du chrono général */
+function syncRecup(){const G=race.G;if(race.P.depart!=='commun'||G.st!=='recup')return;race.runners.forEach(r=>{if(r.st==='recup'&&r.si===G.si)r.recEnd=G.recEnd})}
+$('bReset').onclick=()=>{if(!confirm('Recommencer la course depuis le début ? Les temps et tours actuels seront effacés.'))return;
+ race.runners=race.runners.map(r=>RP.runner({id:r.id,nom:r.nom,prenom:r.prenom,classe:r.classe,gid:r.gid,gnom:r.gnom,couleur:r.couleur,duree:r.duree,vitesse:r.vitesse}));
+ race.G=RP.runner({id:'G',duree:race.G.duree});race.fin=false;race.id=RP.uid();race.heure=RP.heure();saveRace();buildTiles()};
+$('bRes').onclick=()=>{selRace=race.id;RP.aller('tRes')};
+
+function boucle(){if(!race||race.fin)return;const t=RP.now(),P=race.P,G=race.G,com=P.depart==='commun';let ch=false;
+ race.runners.forEach(r=>{const ev=RP.tick(r,P,t,{attendre:com&&r.si>=G.si,auto:com});
+  if(ev.length){ch=true;const x=tileOf(r);x&&x.flash();ev.includes('fin')||ev.includes('serie')?RP.bip(660,2):RP.bip(990,ev.includes('go')?3:1)}});
+ if(G.st==='run'){const cours=race.runners.filter(r=>r.si===G.si&&(r.st==='run'||r.st==='pause'||r.st==='idle'||r.st==='ready'));
+  if(G.duree>0&&RP.el(G,t)>=G.duree*1000){const te=G.since+(G.duree*1000-RP.cur(G).t);RP.endSerie(G,P,te,G.duree*1000);
+   if(P.arret==='commun')race.runners.forEach(r=>{if(r.si===G.si&&(r.st==='run'||r.st==='pause'))RP.endSerie(r,P,te)});syncRecup();RP.bip(660,3);ch=true}
+  else if(!cours.length){RP.endSerie(G,P,t);syncRecup();ch=true}}
+ if(G.st==='recup'&&t>=G.recEnd){RP.nextSerie(G,G.recEnd,com);
+  if(com)race.runners.forEach(r=>{if((r.st==='recup'||r.st==='ready')&&r.si===G.si-1)RP.nextSerie(r,G.recEnd,true)});RP.bip(990,3,.12);ch=true}
+ if(G.st==='ready'&&race.runners.some(r=>r.si===G.si&&r.st==='run'))RP.start(G,t);
+ if(race.runners.every(r=>r.st==='stop')){G.st='stop';race.fin=true;ch=true;finCourse()}
+ if(ch)saveRace();refresh(t)}
+function finCourse(){RP.bip(880,4,.2);RP.eveil(false);archiver(race);toast('🏁 Course terminée !');selRace=race.id}
+function archiver(rc){const c=JSON.parse(JSON.stringify(rc));hist=hist.filter(h=>h.id!==c.id);hist.unshift(c);hist=hist.slice(0,40);RP.ls.set(K.hist,hist)}
+let lastSave=0;
+function refresh(t){t=t||RP.now();if(!race)return;T.forEach(x=>x.up(t));bar(t);if(t-lastSave>3000){lastSave=t;saveRace()}}
+function bar(t){t=t||RP.now();const G=race.G,P=race.P,R=race.runners,com=P.depart==='commun';
+ $('gChr').textContent=G.st==='recup'?fmt(G.recEnd-t+999):G.duree>0&&G.st!=='stop'?fmt(Math.max(0,G.duree*1000-RP.el(G,t))+999):fmt(RP.el(G,t));
+ const nRun=R.filter(r=>r.st==='run').length;
+ $('gInfo').textContent=(G.st==='recup'?'Récupération · ':G.duree>0&&G.st!=='stop'?'Restant · ':'')+(P.series>1?'Série '+(G.si+1)+'/'+P.series+' · ':'')+nRun+'/'+R.length+' en course';
+ $('bGo').hidden=!(com&&(G.st==='idle'||G.st==='ready'));
+ $('bPause').hidden=!(G.st==='run'||G.st==='pause');$('bPause').textContent=G.st==='pause'?'▶ Reprise':'⏸ Pause';
+ $('bStop').hidden=race.fin||G.st==='recup';$('bRes').hidden=!race.fin;
+ $('bStop').textContent='⏹ Tout arrêter';$('bStop').title=P.arret==='commun'?'Arrêt général':'Arrêter tous les chronos'}
+setInterval(boucle,200);
+
+/* ───────── résultats ───────── */
+let selRace=null;
+function courses(){const L=[...hist];if(race&&!race.fin&&race.runners.some(r=>r.st!=='idle'))L.unshift(race);return L}
+function drawRes(){const L=courses();$('resVide').hidden=!!L.length;$('resOn').hidden=!L.length;$('selHist').hidden=!L.length;if(!L.length)return;
+ if(!L.some(c=>c.id===selRace))selRace=L[0].id;const c=L.find(x=>x.id===selRace),P=c.P;
+ $('selHist').innerHTML=L.map(x=>`<option value="${x.id}"${x.id===selRace?' selected':''}>${x.fin?'':'🔴 En cours · '}${x.date.split('-').reverse().join('/')} ${x.heure} · ${esc(x.P.nom)} · ${esc(x.classe)}</option>`).join('');
+ const rows=[],gs={};
+ c.runners.forEach(r=>r.S.forEach((s,i)=>{if(!s.fin&&!s.t)return;const b=RP.bilan(Object.assign({},r,{st:s.fin?'stop':r.st}),s,P);rows.push({r,s,i,b});
+  const g=gs[r.gnom]=gs[r.gnom]||{nom:r.gnom,couleur:r.couleur,n:0,v:0,d:0,ok:0,obj:r.vitesse>0||r.duree>0};g.n++;g.v+=b.v;g.d+=b.d;if(b.code==='ok')g.ok++}));
+ $('resStats').innerHTML=Object.values(gs).map(g=>`<div style="--gc:${g.couleur}"><b>${esc(g.nom)}</b><span>${g.n} course${g.n>1?'s':''} · V moy ${nf(g.v/g.n)} km/h · ${mTxt(g.d/g.n)} en moyenne</span>${g.obj?`<span>Projet respecté : <b style="display:inline;color:var(--tx)">${g.ok}/${g.n}</b> (${Math.round(g.ok/g.n*100)} %)</span>`:''}</div>`).join('');
+ $('resTb').innerHTML=rows.map(({r,s,i,b})=>`<tr><td><b>${esc(r.nom.toUpperCase())}</b> ${esc(r.prenom)}</td><td><span class="dot" style="background:${r.couleur}"></span> ${esc(r.gnom)}</td><td>${P.series>1?(i+1)+'/'+P.series:'—'}</td>
+  <td class="n">${fmt(s.t)}</td><td class="n">${s.laps}${s.plots?' +'+s.plots+'p':''}</td><td class="n">${mTxt(b.d)}</td><td class="n"><b>${nf(b.v)}</b></td>
+  <td>${[r.vitesse>0?nf(r.vitesse)+' km/h':'',r.duree>0?durTxt(r.duree):''].filter(Boolean).join(' · ')||'—'}</td><td class="n">${b.ecart!=null?(b.ecart>0?'+':'')+nf(b.ecart,0)+' %':'—'}</td><td><span class="v ${b.code}">${esc(b.txt)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Aucune série terminée.</td></tr>';
+ $('msgRes').textContent=c.saved?'✅ Déjà enregistrée dans Mes Apps EPS le '+c.saved+'.':'';$('bHDel').hidden=!c.fin}
+$('selHist').onchange=()=>{selRace=$('selHist').value;drawRes()};
+const courseSel=()=>courses().find(x=>x.id===selRace);
+async function enregistrer(c){const P=c.P;let n=0,ko=0;const ids=new Set();
+ for(const r of c.runners)for(let i=0;i<r.S.length;i++){const s=r.S[i];if(!s.fin)continue;
+  try{await EPS.addLigne(APP,r.id,RP.ligne(Object.assign({},r,{st:'stop'}),s,i,P,{date:c.date,heure:c.heure,extra:{Source:'Prof'}}));n++;ids.add(r.id)}catch(e){ko++}}
+ return{n,ko,ids:[...ids]}}
+$('bSave').onclick=async()=>{const c=courseSel();if(!c)return;const r=await enregistrer(c);
+ if(r.n){c.saved=new Date().toLocaleString('fr-FR');if(c===race)saveRace();else{archiver(c)}}
+ $('msgRes').textContent=r.n?`✅ ${r.n} série(s) enregistrée(s) dans Mes Apps EPS (feuille « ${APP} »)${r.ko?` · ⚠️ ${r.ko} élève(s) introuvable(s) dans la base`:''}.`:'⚠️ Rien à enregistrer (aucune série terminée, ou élèves absents de la base de cet appareil).'};
+$('bXlsx').onclick=async()=>{const c=courseSel();if(!c)return;try{const r=await enregistrer(c);if(!r.ids.length)throw new Error('Aucune série terminée à exporter.');
+  EPS.downloadXLSX(await EPS.exportXLSX({ids:r.ids,apps:[APP]}),`GroupRun_${(c.classe||'').replace(/[^\w-]+/g,'_')}_${c.date}.xlsx`);toast('📤 Fichier exporté')}catch(e){toast('❌ '+(e.message||e),1)}};
+$('bHDel').onclick=()=>{const c=courseSel();if(!c||!confirm('Supprimer cette course de l\'historique ? (les données déjà enregistrées dans Mes Apps EPS sont conservées)'))return;hist=hist.filter(h=>h.id!==c.id);RP.ls.set(K.hist,hist);selRace=null;drawRes()};
+
+document.addEventListener('onglet',e=>{if(e.detail==='tRes')drawRes();if(e.detail==='tRun')refresh()});
+RP.tabs();drawPj();chargerEleves(true);buildTiles();
+if(race&&!race.fin&&race.runners.some(r=>r.st==='run'))RP.eveil(true);
+window.addEventListener('beforeunload',()=>race&&saveRace());
+})();

@@ -1,0 +1,12 @@
+[
+ {
+  "v": "0.1.0",
+  "date": "2026-11-29",
+  "items": [
+   "Première ébauche de GroupRun Prof : projets de course (piste, plots, départs, temps, arrêt, séries et récupération).",
+   "Groupes de coureurs avec objectifs de vitesse et/ou de durée, repères calculés (temps au tour, au plot, distance cible).",
+   "Une tuile par élève : touche = pause/reprise, appui long = arrêt, boutons − / + Tour / Plot, vitesse moyenne et respect du projet.",
+   "Enregistrement dans Mes Apps EPS (feuille « grouprun ») et export .xlsx."
+  ]
+ }
+]

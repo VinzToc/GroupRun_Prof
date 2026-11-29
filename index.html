@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1428">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GroupRun Prof">
+<title>GroupRun Prof</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192-GroupRun-Prof.png">
+<link rel="apple-touch-icon" href="icons/icon-maskable-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+ <img src="icons/logo-GroupRun-Prof.png" alt="Logo GroupRun">
+ <div class="tt"><h1>Group<span>Run</span><small>PROF</small></h1><p>Suivi des courses de la classe</p></div>
+ <a class="home" href="https://vinztoc.github.io/Mes_Apps_EPS/" title="Retour au portail Mes Apps EPS">🏠 Mes Apps</a>
+</header>
+<main>
+
+<!-- ═══════ PRÉPARER ═══════ -->
+<section id="tPrep" class="tab act">
+ <div class="card">
+  <h2>👥 Élèves <span class="sp"></span><span class="chip" id="nbEl">0 élève</span></h2>
+  <div class="fg">
+   <label>Classe ou groupe<select id="selCl"></select></label>
+  </div>
+  <div class="row">
+   <button class="btn b sm" id="bSync">🔄 Récupérer la liste de Mes Apps EPS</button>
+   <button class="btn r sm" id="bFile">📂 Charger un fichier (.xlsx / .csv)</button>
+   <input type="file" id="inFile" accept=".xlsx,.csv,text/csv" hidden>
+  </div>
+  <div class="msg" id="msgEl"></div>
+ </div>
+
+ <div class="card">
+  <h2>🏁 Projet de course</h2>
+  <div class="row" style="margin-top:0">
+   <select id="selPj" style="flex:1;min-width:180px" aria-label="Projet de course"></select>
+   <button class="btn r sm" id="bPjNew">➕ Nouveau</button>
+   <button class="btn r sm" id="bPjDup">⧉ Dupliquer</button>
+   <button class="btn r sm" id="bPjDel">🗑</button>
+  </div>
+  <div class="fg" style="margin-top:12px">
+   <label>Nom du projet<input id="pNom" type="text" maxlength="60"></label>
+   <label>Distance de la piste (m)<input id="pPiste" type="number" min="10" step="1" inputmode="numeric"></label>
+   <label>Écart entre les plots (m)<input id="pPlot" type="number" min="0" step="1" inputmode="numeric"></label>
+   <label>Tolérance projet (± %)<input id="pTol" type="number" min="0" max="50" step="1" inputmode="numeric"></label>
+  </div>
+  <div class="hint" id="hPlot"></div>
+
+  <div class="lbl" style="margin-top:14px">Départs<div class="seg" data-k="depart"><button data-v="commun">🔫 Commun</button><button data-v="separe">🧍 Séparés</button></div></div>
+  <div class="hint" id="hDep"></div>
+  <div class="lbl" style="margin-top:12px">Temps de course<div class="seg" data-k="temps"><button data-v="commun">⏱ Commun</button><button data-v="individuel">🎯 Individuel (groupe)</button><button data-v="libre">∞ Libre</button></div></div>
+  <div class="fg" id="wDuree" style="margin-top:8px"><label>Durée commune (min ou mm:ss)<input id="pDuree" type="text" inputmode="decimal" placeholder="12:00"></label></div>
+  <div class="lbl" style="margin-top:12px">Arrêt du chrono<div class="seg" data-k="arret"><button data-v="commun">⏹ Commun</button><button data-v="individuel">✋ Individuel</button></div></div>
+  <div class="hint" id="hArr"></div>
+  <div class="lbl" style="margin-top:12px">Format<div class="seg" data-k="format"><button data-v="unique">1️⃣ Course unique</button><button data-v="series">🔁 Séries</button></div></div>
+  <div class="fg" id="wSeries" style="margin-top:8px">
+   <label>Nombre de séries<input id="pSeries" type="number" min="2" max="20" step="1" inputmode="numeric"></label>
+   <label>Récupération (min ou mm:ss)<input id="pRecup" type="text" inputmode="decimal" placeholder="2:00"></label>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>🎯 Groupes et objectifs <span class="sp"></span><button class="btn b sm" id="bGAdd">➕ Groupe</button></h2>
+  <div id="lstG"></div>
+  <div class="hint">Vitesse et/ou durée : laissez vide ce qui ne fait pas partie du projet. Les repères (temps au tour, au plot, distance cible) sont calculés automatiquement.</div>
+ </div>
+
+ <div class="card">
+  <h2>🧑‍🤝‍🧑 Répartition des coureurs <span class="sp"></span>
+   <select id="selTous" class="sm" style="min-height:36px;padding:6px 8px;font-size:.8rem" aria-label="Affecter tous les élèves"></select></h2>
+  <div class="aff" id="lstAff"></div>
+  <div class="empty" id="affVide" hidden><b>🏃</b>Choisissez une classe pour répartir les élèves.</div>
+ </div>
+
+ <div class="row c" style="margin-bottom:16px"><button class="btn g big" id="bPrep">🚦 Préparer la course</button></div>
+</section>
+
+<!-- ═══════ COURSE ═══════ -->
+<section id="tRun" class="tab">
+ <div id="runVide" class="card empty"><b>🚦</b>Aucune course préparée.<br>Réglez le projet et les groupes dans l'onglet <b>Préparer</b>.</div>
+ <div id="runOn" hidden>
+  <div class="bar">
+   <div class="gc"><span id="gChr">0:00</span><small id="gInfo"></small></div>
+   <span class="sp"></span>
+   <button class="btn g" id="bGo">▶ Départ</button>
+   <button class="btn y" id="bPause" hidden>⏸ Pause</button>
+   <button class="btn d" id="bStop">⏹ Arrêt général</button>
+   <button class="btn b" id="bRes" hidden>📊 Résultats</button>
+   <button class="btn r sm" id="bReset" title="Recommencer la course">↺</button>
+  </div>
+  <div class="leg"><span><i style="background:var(--run1)"></i>Touche : pause / reprise</span><span><i style="background:var(--pau1)"></i>Pause</span><span><i style="background:var(--stp1)"></i>Appui long : arrêt</span><span><i style="background:var(--rec1)"></i>Récupération</span><span><i style="background:var(--rdy1)"></i>Prêt à repartir</span></div>
+  <div id="tiles"></div>
+ </div>
+</section>
+
+<!-- ═══════ RÉSULTATS ═══════ -->
+<section id="tRes" class="tab">
+ <div class="card">
+  <h2>📊 Résultats <span class="sp"></span><select id="selHist" style="min-height:36px;padding:6px 8px;font-size:.82rem;max-width:100%" aria-label="Course"></select></h2>
+  <div id="resVide" class="empty"><b>📊</b>Aucune course terminée pour l'instant.</div>
+  <div id="resOn" hidden>
+   <div class="stats" id="resStats"></div>
+   <div class="wrap"><table><thead><tr><th>Élève</th><th>Groupe</th><th>Série</th><th class="n">Durée</th><th class="n">Tours</th><th class="n">Distance</th><th class="n">V moy</th><th>Objectif</th><th class="n">Écart</th><th>Projet</th></tr></thead><tbody id="resTb"></tbody></table></div>
+   <div class="row">
+    <button class="btn" id="bSave">💾 Enregistrer dans Mes Apps EPS</button>
+    <button class="btn b" id="bXlsx">📤 Exporter .xlsx</button>
+    <button class="btn r sm" id="bHDel">🗑 Supprimer cette course</button>
+   </div>
+   <div class="msg" id="msgRes"></div>
+  </div>
+ </div>
+ <p class="mut" style="text-align:center">Données stockées uniquement sur cet appareil (aucun envoi). Feuille « grouprun » dans le classeur Mes Apps EPS.</p>
+</section>
+</main>
+
+<nav>
+ <button data-t="tPrep" class="act">⚙️ Préparer</button>
+ <button data-t="tRun">🏃 Course</button>
+ <button data-t="tRes">📊 Résultats</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="version.js"></script>
+<script src="eps-core.js"></script>
+<script src="js/course.js"></script>
+<script src="js/prof.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script src="nouveautes.js" defer></script>
+<script src="footer.js" data-pdc="prof" defer></script>
+</body>
+</html>
