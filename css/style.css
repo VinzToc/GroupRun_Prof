@@ -123,6 +123,22 @@ select:focus,input:focus,.btn:focus-visible,button:focus-visible{outline:2px sol
 .roles{display:flex;gap:10px;flex-wrap:wrap}.roles>div{flex:1;min-width:150px;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--bd)}
 .roles small{display:block;color:var(--mut);font-weight:800;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}.roles b{font-size:1.1rem}
 
+/* QR code (élève) et lecteur (prof) */
+.ov{position:fixed;inset:0;z-index:250;background:rgba(3,6,20,.86);display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(4px)}
+.qrc{position:relative;width:min(100%,460px);max-height:96vh;overflow:auto;background:#101a36;border:1px solid var(--bd);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 50px #000a}
+.qrc h3{margin:0 34px 10px;font-size:1.05rem}.qrc canvas{width:100%;max-width:400px;height:auto;image-rendering:pixelated;border-radius:12px;display:block;margin:0 auto}
+.qrc .qn{font-weight:800;margin-top:10px}.qrc .mut{margin-top:6px}
+.xb{position:absolute;top:10px;right:12px;border:0;background:rgba(255,255,255,.12);color:var(--tx);border-radius:50%;width:36px;height:36px;font-size:1rem;cursor:pointer}
+#scan{position:fixed;inset:0;z-index:260;background:rgba(3,6,20,.86);display:none;align-items:center;justify-content:center;padding:12px}#scan.on{display:flex}
+.scanbox{width:min(100%,460px);background:#101a36;border:1px solid var(--bd);border-radius:20px;padding:14px;box-shadow:0 20px 50px #000a}
+.scanhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.scanhd b{font-size:.95rem}
+.scanview{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#000}.scanview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanview .ret{position:absolute;inset:12%;border:3px solid var(--c1);border-radius:16px;box-shadow:0 0 0 999px #0005;pointer-events:none}
+.scanview .flash{white-space:pre-line;position:absolute;left:8px;right:8px;bottom:8px;padding:10px 12px;border-radius:12px;font-weight:800;text-align:center;background:#0d8a48f0;border:1px solid var(--bd)}
+.scanview .flash.warn{background:#c7242ef0;border-color:#fff}
+.scanlog{margin-top:10px;max-height:24vh;overflow:auto;font-size:.85rem;text-align:left}.scanlog div{padding:6px 8px;border-bottom:1px solid var(--bd)}
+td.ko{color:var(--ko);font-weight:700}
+
 /* Tableaux */
 .wrap{max-height:62vh;overflow:auto;border-radius:12px;border:1px solid var(--bd)}
 table{width:100%;border-collapse:collapse;font-size:.86rem}

@@ -121,6 +121,16 @@ function tile(r,P,h,xl,opt){const d=document.createElement('div');d.className='r
   if(E.pq)E.pq.textContent=s.plots+'/'+np}
  return{el:d,up,flash(){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}}}
 
+/* ── QR code élève → prof ──
+   Texte : « GROUPRUN1 » + JSON {d:date,h:heure,s:séance,p:piste,pl:plot,tol,n:nb séries,
+   c:[[nom,prénom,classe,observateur,durée obj (s),vitesse obj,[[n° série (0…),temps (s),tours,plots],…]],…]} */
+const QRP='GROUPRUN1';
+const qrEncode=o=>QRP+JSON.stringify(o);
+function qrDecode(t){t=String(t||'').trim();if(!t.startsWith(QRP))return null;try{const o=JSON.parse(t.slice(QRP.length));return o&&Array.isArray(o.c)?o:null}catch(e){return null}}
+function makeQR(text){const q=qrcode(0,'L');qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];q.addData(text);q.make();return q}
+function drawQR(cv,text,box){const q=makeQR(text),n=q.getModuleCount(),m=Math.max(1,Math.floor(box/(n+8))),T=m*(n+8);cv.width=cv.height=T;const x=cv.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,T,T);x.fillStyle='#0a1428';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+4)*m,(r+4)*m,m,m)}
+
 /* ── sons, écran allumé, toast ── */
 let AC=null;
 function bip(f,n,dur){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
@@ -135,5 +145,5 @@ function tabs(){const B=[...document.querySelectorAll('nav button')];B.forEach(b
 function aller(id){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('act',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.t===id));scrollTo(0,0);document.dispatchEvent(new CustomEvent('onglet',{detail:id}))}
 
 window.RP={now,fmt,parseDur,durTxt,lapTxt,nf,mTxt,kmh,esc,uid,today,heure,COUL,ls,plotsTour,serie,runner,cur,el,dist,
- start,pause,resume,endSerie,nextSerie,rouvrir,plus,plot,moins,tick,tours,cibleTour,cibleDist,avance,bilan,direct,ligne,tile,bip,eveil,toast,tabs,aller,ST};
+ qrEncode,qrDecode,drawQR,start,pause,resume,endSerie,nextSerie,rouvrir,plus,plot,moins,tick,tours,cibleTour,cibleDist,avance,bilan,direct,ligne,tile,bip,eveil,toast,tabs,aller,ST};
 })();

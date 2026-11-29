@@ -193,7 +193,46 @@ $('bXlsx').onclick=async()=>{const c=courseSel();if(!c)return;try{const r=await 
   EPS.downloadXLSX(await EPS.exportXLSX({ids:r.ids,apps:[APP]}),`GroupRun_${(c.classe||'').replace(/[^\w-]+/g,'_')}_${c.date}.xlsx`);toast('📤 Fichier exporté')}catch(e){toast('❌ '+(e.message||e),1)}};
 $('bHDel').onclick=()=>{const c=courseSel();if(!c||!confirm('Supprimer cette course de l\'historique ? (les données déjà enregistrées dans Mes Apps EPS sont conservées)'))return;hist=hist.filter(h=>h.id!==c.id);RP.ls.set(K.hist,hist);selRace=null;drawRes()};
 
-document.addEventListener('onglet',e=>{if(e.detail==='tRes')drawRes();if(e.detail==='tRun')refresh()});
+/* ───────── réception des QR codes élèves ───────── */
+const KR='grouprun_recus';let recus=RP.ls.get(KR,[]);
+function trouve(L,nom,prenom,classe){const n=EPS.norm,a=L.filter(e=>n(e.nom)===n(nom)&&n(e.prenom)===n(prenom)),b=a.length?a:L.filter(e=>n(e.nom)===n(prenom)&&n(e.prenom)===n(nom));
+ if(b.length>1&&classe){const c=b.filter(e=>n(e.classe)===n(classe));if(c.length===1)return c[0]}return b.length===1?b[0]:null}
+async function recevoir(txt){const o=RP.qrDecode(txt);if(!o)return{warn:1,t:'❌ Ce n\'est pas un QR code GroupRun'};
+ const L=await EPS.all(),P={nom:o.s||'Binôme',piste:+o.p||200,plot:+o.pl||0,tol:o.tol>=0?+o.tol:5,series:+o.n||1},msg=[];let warn=0;
+ for(const c of o.c){const[nom,prenom,classe,obs,duree,vitesse,ser]=c,e=trouve(L,nom,prenom,classe),r={nom,prenom,classe,gnom:'Binôme',duree:+duree||0,vitesse:+vitesse||0,st:'stop'};let n=0,neuf=0;
+  for(const[i,t,laps,plots]of ser||[]){const s={laps,plots,t:t*1000,marks:[],fin:true},lg=RP.ligne(r,s,i,P,{date:o.d,heure:o.h,extra:{Observateur:obs||'',Source:'Élève (QR)'}}),k=[nom,prenom,o.d,o.h,i].join('|').toLowerCase();
+   if(e)await EPS.addLigne(APP,e.id,lg);n++;
+   if(!recus.some(x=>x.k===k)){neuf++;recus.unshift({k,id:e?e.id:'',nom,prenom,classe:e?e.classe:classe,date:o.d,heure:o.h,serie:lg['Série'],duree:lg['Durée'],d:lg['Distance (m)'],v:lg['Vitesse (km/h)'],txt:lg['Respect du projet'],obs:obs||''})}}
+  if(!e){warn=1;msg.push('⚠️ '+prenom+' '+nom.toUpperCase()+' introuvable dans la base')}else msg.push((neuf?'✅ ':'↺ déjà reçu · ')+prenom+' '+nom.toUpperCase()+(n>1?' ('+n+' séries)':''))}
+ recus=recus.slice(0,300);RP.ls.set(KR,recus);drawRec();
+ const lg=document.createElement('div');lg.textContent=msg.join(' · ');$('scanLog').prepend(lg);RP.bip(warn?520:1200,warn?2:1,.1);return{warn,t:msg.join('\n')}}
+function drawRec(){$('recVide').hidden=!!recus.length;$('recOn').hidden=!recus.length;
+ $('recTb').innerHTML=recus.map(x=>`<tr><td${x.id?'':' class="ko" title="Élève absent de la base de cet appareil : non enregistré"'}><b>${esc(String(x.nom).toUpperCase())}</b> ${esc(x.prenom)}${x.id?'':' ⚠️'}<br><small class="mut">${esc(x.classe||'')}</small></td><td>${esc((x.date||'').split('-').reverse().join('/'))} ${esc(x.heure||'')}</td><td>${esc(x.serie)}</td>
+  <td class="n">${esc(x.duree)}</td><td class="n">${mTxt(x.d)}</td><td class="n"><b>${nf(x.v)}</b></td><td>${esc(x.txt)}</td><td>${esc(x.obs)}</td></tr>`).join('')}
+$('bRecX').onclick=async()=>{const ids=[...new Set(recus.map(x=>x.id).filter(Boolean))];if(!ids.length)return toast('Aucun élève reconnu à exporter.',1);
+ try{EPS.downloadXLSX(await EPS.exportXLSX({ids,apps:[APP]}),`GroupRun_eleves_${RP.today()}.xlsx`);toast('📤 Fichier exporté')}catch(e){toast('❌ '+(e.message||e),1)}};
+$('bRecDel').onclick=()=>{if(!confirm('Vider la liste ? (les résultats restent enregistrés dans Mes Apps EPS)'))return;recus=[];RP.ls.set(KR,recus);drawRec()};
+/* lecteur caméra : détecteur natif si disponible, sinon jsQR */
+let stream=null,scanOn=false,lastTxt='',lastT=0,detector=null;
+async function scanner(){if(scanOn)return;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}catch(e){return toast('Caméra indisponible : '+e.message,1)}
+ try{const tr=stream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+ const v=$('vid');v.srcObject=stream;await v.play();$('scan').classList.add('on');$('scanLog').innerHTML='';scanOn=true;
+ try{detector=('BarcodeDetector' in window)?new BarcodeDetector({formats:['qr_code']}):null}catch(e){detector=null}
+ const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+ const lire=async()=>{if(detector){try{const r=await detector.detect(v);if(r&&r.length&&r[0].rawValue)return r[0].rawValue;return null}catch(e){detector=null}}
+  const s=Math.min(1,1024/v.videoWidth);cv.width=Math.round(v.videoWidth*s);cv.height=Math.round(v.videoHeight*s);cx.drawImage(v,0,0,cv.width,cv.height);
+  const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});return r&&r.data};
+ const tick=async()=>{if(!scanOn)return;
+  if(v.videoWidth){const txt=await lire();
+   if(scanOn&&txt&&(txt!==lastTxt||Date.now()-lastT>4000)){lastTxt=txt;lastT=Date.now();let m;try{m=await recevoir(txt)}catch(e){m={warn:1,t:'❌ '+(e.message||e)}}
+    const f=$('flash');f.textContent=m.t;f.classList.toggle('warn',!!m.warn);f.hidden=false;try{navigator.vibrate&&navigator.vibrate(m.warn?[200,100,200]:60)}catch(e){}clearTimeout(f._t);f._t=setTimeout(()=>f.hidden=true,m.warn?5000:2500)}}
+  if(scanOn)setTimeout(tick,detector?90:150)};tick()}
+function fermeScan(){scanOn=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null;$('scan').classList.remove('on')}
+$('bScan').onclick=scanner;$('scanX').onclick=fermeScan;document.addEventListener('visibilitychange',()=>{if(document.hidden)fermeScan()});
+window.GR_recevoir=recevoir; /* tests */
+
+document.addEventListener('onglet',e=>{if(e.detail==='tRes'){drawRes();drawRec()}if(e.detail==='tRun')refresh()});
 RP.tabs();drawPj();chargerEleves(true);buildTiles();
 if(race&&!race.fin&&race.runners.some(r=>r.st==='run'))RP.eveil(true);
 window.addEventListener('beforeunload',()=>race&&saveRace());

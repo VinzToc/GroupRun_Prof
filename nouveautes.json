@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.3.0",
+  "date": "2026-11-30",
+  "items": [
+   "Lecteur de QR code (onglet Résultats) : scannez le QR des élèves pour enregistrer leurs courses dans Mes Apps EPS, sans fichier.",
+   "Liste des résultats reçus, avec export .xlsx ; un élève introuvable dans la base est signalé."
+  ]
+ },
+ {
   "v": "0.2.0",
   "date": "2026-11-30",
   "items": [
