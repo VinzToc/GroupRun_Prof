@@ -197,7 +197,7 @@ $('bHDel').onclick=()=>{const c=courseSel();if(!c||!confirm('Supprimer cette cou
 const KR='grouprun_recus';let recus=RP.ls.get(KR,[]);
 function trouve(L,nom,prenom,classe){const n=EPS.norm,a=L.filter(e=>n(e.nom)===n(nom)&&n(e.prenom)===n(prenom)),b=a.length?a:L.filter(e=>n(e.nom)===n(prenom)&&n(e.prenom)===n(nom));
  if(b.length>1&&classe){const c=b.filter(e=>n(e.classe)===n(classe));if(c.length===1)return c[0]}return b.length===1?b[0]:null}
-async function recevoir(txt){const o=RP.qrDecode(txt);if(!o)return{warn:1,t:'❌ Ce n\'est pas un QR code BinomRun'};
+async function recevoir(txt){const o=RP.qrDecode(txt);if(!o)return{warn:1,t:'❌ Ce n\'est pas un QR code GroupRun Élève'};
  const L=await EPS.all(),P={nom:o.s||'Binôme',piste:+o.p||200,plot:+o.pl||0,tol:o.tol>=0?+o.tol:5,series:+o.n||1},msg=[];let warn=0;
  for(const c of o.c){const[nom,prenom,classe,obs,duree,vitesse,ser]=c,e=trouve(L,nom,prenom,classe),r={nom,prenom,classe,gnom:'Binôme',duree:+duree||0,vitesse:+vitesse||0,st:'stop'};let n=0,neuf=0;
   for(const[i,t,laps,plots]of ser||[]){const s={laps,plots,t:t*1000,marks:[],fin:true},lg=RP.ligne(r,s,i,P,{date:o.d,heure:o.h,extra:{Observateur:obs||'',Source:'Élève (QR)'}}),k=[nom,prenom,o.d,o.h,i].join('|').toLowerCase();
@@ -236,4 +236,12 @@ document.addEventListener('onglet',e=>{if(e.detail==='tRes'){drawRes();drawRec()
 RP.tabs();drawPj();chargerEleves(true);buildTiles();
 if(race&&!race.fin&&race.runners.some(r=>r.st==='run'))RP.eveil(true);
 window.addEventListener('beforeunload',()=>race&&saveRace());
+/* ───────── effacements ───────── */
+$('bRaz').onclick=()=>{const P=PJ();if(!confirm('Effacer le formulaire ?\n\nLa séance « '+P.nom+' » revient aux réglages par défaut : piste, départs, temps, séries, groupes, objectifs et répartition des élèves.'))return;
+ const n=projetDefaut('Nouvelle séance');n.id=P.id;Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,n);sDate=RP.today();cfg.classe='';saveCfg();chargerEleves(true);drawPj();scrollTo(0,0);toast('🧹 Formulaire effacé')};
+$('bWipe').onclick=async()=>{if(!confirm('Effacer toutes les données de GroupRun Prof sur cet appareil ?\n\n• séances, groupes et répartitions\n• course en cours et historique des courses\n• résultats reçus par QR code\n\nLa liste des élèves de Mes Apps EPS n\'est pas touchée.'))return;
+ const aussi=confirm('Supprimer AUSSI les résultats GroupRun déjà enregistrés dans Mes Apps EPS (feuille « grouprun ») ?\n\nOK = les supprimer aussi\nAnnuler = les garder');
+ race=null;T=[];RP.eveil(false);[K.cfg,K.run,K.hist,KR].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ let n=0;if(aussi){try{n=await EPS.delExtTous([APP])}catch(e){}}
+ toast('🗑 Données effacées'+(aussi?' (feuille « grouprun » : '+n+' élève'+(n>1?'s':'')+')':''));setTimeout(()=>location.reload(),1200)};
 })();
