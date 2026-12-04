@@ -57,6 +57,7 @@ function importerPj(o){const p=projetDepuisModele(o);cfg.projets.push(p);cfg.pid
 $('bPjShare').onclick=()=>{lirePj();const P=PJ(),m=modeleDepuisProjet(P);BIBP.partager({app:'grouprun',appNom:'GroupRun',prefixe:'GroupRun',activite:'Course',nom:P.nom,desc:'',resume:resumePj(P),fichier:m})};
 $('bPjImp').onclick=()=>$('inPj').click();
 $('inPj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importerPj(JSON.parse(await f.text()))}catch(er){toast('Fichier illisible : '+er.message,1)}};
+$('bPjScan').onclick=()=>BIBP.scanner(importerPj);
 BIBP.depuisLien(importerPj);
 
 /* ───────── groupes ───────── */

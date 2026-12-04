@@ -8,6 +8,7 @@
    Envoi direct : relais Google Apps Script (adresse lue dans vinzneuron/bibliotheque/relais.json) → ticket « proposition »,
    publié seulement après validation manuelle. Repli : feuille de partage du téléphone ou e-mail. */
 const BIBP=(()=>{
+const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^\/]*$/,'');
 const SITE='https://vinztoc.github.io/vinzneuron/bibliotheque.html',MAIL='vinzneuron@gmail.com',SUR=/^https:\/\/vinztoc\.github\.io\//;
 const RELAIS='https://vinztoc.github.io/vinzneuron/bibliotheque/relais.json',MAXC=60000;
 const NIVEAUX=['Cycle 3','Cycle 4','Lycée GT','Lycée Pro','Tous niveaux','AS-UNSS'];
@@ -36,13 +37,17 @@ const txt=c=>JSON.stringify(c.fichier,null,1);
 async function envoyer(c){const f=nomF(c),t=txt(c),fi=new File([t],f,{type:'application/json'});
  if(navigator.canShare?.({files:[fi]})){try{await navigator.share({files:[fi],title:`${c.appNom} – ${c.nom}`});return}catch(e){if(e.name=='AbortError')return}}
  dl(f,t);setTimeout(()=>{location.href=`mailto:?subject=${encodeURIComponent(c.appNom+' – '+c.nom)}&body=${encodeURIComponent('Fichier '+f+' à joindre (il vient d\'être téléchargé).')}`},400);toast('Fichier téléchargé : joins-le à ton message')}
+/* QR code : bibliothèque chargée à la demande (biblio-qr.js, même dossier) */
+let _qr=null;const qrLib=()=>window.QRX?Promise.resolve():(_qr=_qr||new Promise((ok,ko)=>{const e=document.createElement('script');e.src=BASE+'biblio-qr.js';e.onload=ok;e.onerror=()=>{_qr=null;ko(Error('module QR indisponible hors ligne'))};document.head.append(e)}));
+const qrAfficher=async c=>{try{await qrLib();QRX.afficher(c.fichier,{titre:`QR code · ${c.nom}`,aide:`À scanner avec ${c.appNom} (bouton « 📷 Scanner un QR »).`})}catch(e){toast(e.message)}};
+const scanner=async cb=>{try{await qrLib();QRX.scanner('Scanner un QR code',o=>{try{cb(o)}catch(e){toast('QR code non reconnu : '+e.message)}})}catch(e){toast(e.message)}};
 /* Fenêtre « Partager » */
 function partager(c){const o=ouvrir(`<div class="bibp-b"><h2>Partager « ${esc(c.nom)} »</h2><p>${c.resume?esc(c.resume)+' · ':''}fichier .json sans aucune donnée d'élève</p>
- <button type="button" data-a="dl">⬇ Télécharger le fichier</button><button type="button" class="alt" data-a="en">📤 Envoyer (mail, ENT, messagerie…)</button>
+ <button type="button" data-a="qr">▦ Afficher un QR code (à scanner dans l'appli)</button><button type="button" class="alt" data-a="dl">⬇ Télécharger le fichier</button><button type="button" class="alt" data-a="en">📤 Envoyer (mail, ENT, messagerie…)</button>
  ${c.biblio===false?'':`<button type="button" class="alt" data-a="bi">📚 Proposer à la bibliothèque VinZ'Neuron</button>`}
  <div class="row">${c.biblio===false?'':`<a class="bt alt" href="${SITE}?app=${encodeURIComponent(c.app)}" target="_blank" rel="noopener">Voir la bibliothèque ↗</a>`}<button type="button" class="alt" data-a="x">Fermer</button></div></div>`);
  const fin=()=>o.remove(),q=a=>o.querySelector(`[data-a=${a}]`);o.onclick=e=>{if(e.target==o)fin()};
- q('dl').onclick=()=>{dl(nomF(c),txt(c));fin()};q('en').onclick=()=>{fin();envoyer(c)};q('x').onclick=fin;if(q('bi'))q('bi').onclick=()=>{fin();proposer(c)}}
+ q('dl').onclick=()=>{dl(nomF(c),txt(c));fin()};q('qr').onclick=()=>{fin();qrAfficher(c)};q('en').onclick=()=>{fin();envoyer(c)};q('x').onclick=fin;if(q('bi'))q('bi').onclick=()=>{fin();proposer(c)}}
 /* Fiche de proposition */
 function proposer(c){const P=lsGet();
  const o=ouvrir(`<form class="bibp-b"><h2>📚 Proposer à la bibliothèque</h2><p>Ton modèle sera vérifié puis publié sur le site VinZ'Neuron, avec ton nom, pour que les collègues puissent l'utiliser. Le fichier ne contient que les réglages : aucune donnée d'élève ni de classe.</p>
@@ -72,4 +77,4 @@ async function depuisLien(traiter){const m=/[#&]modele=([^&]+)/.exec(location.ha
  try{const u=decodeURIComponent(m[1]);if(!SUR.test(u)||!/\.json(\?|$)/i.test(u))throw Error('adresse non autorisée');const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw Error('fichier introuvable');
   const t=await r.text();if(t.length>500000)throw Error('fichier trop volumineux');await traiter(JSON.parse(t))}
  catch(e){toast('Modèle de la bibliothèque illisible : '+e.message)}}
-return{SITE,NIVEAUX,partager,proposer,depuisLien,toast,dl,nomF}})();
+return{SITE,NIVEAUX,partager,proposer,depuisLien,toast,dl,nomF,scanner,qrLib}})();

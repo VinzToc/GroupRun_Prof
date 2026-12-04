@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.5.1",
+  "date": "2026-12-04",
+  "items": [
+   "Partage par QR code : la fenêtre « Partager » affiche un QR code (une suite de codes si le modèle est volumineux) et le bouton « 📷 Scanner un QR » récupère un modèle depuis l'écran d'un autre appareil, sans réseau."
+  ]
+ },
+ {
   "v": "0.5.0",
   "date": "2026-12-04",
   "items": [
