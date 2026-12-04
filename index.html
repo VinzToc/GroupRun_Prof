@@ -41,6 +41,8 @@
    <select id="selPj" style="flex:1;min-width:180px" aria-label="Séance enregistrée"></select>
    <button class="btn r sm" id="bPjNew">➕ Nouveau</button>
    <button class="btn r sm" id="bPjDup">⧉ Dupliquer</button>
+   <button class="btn r sm" id="bPjShare" title="Partager ce projet de course (.json) ou le proposer à la bibliothèque">📤 Partager</button>
+   <button class="btn r sm" id="bPjImp" title="Importer un projet de course (.json)">📂 Importer</button><input type="file" id="inPj" accept=".json,application/json" hidden>
    <button class="btn r sm" id="bPjDel">🗑</button>
   </div>
   <div class="fg" style="margin-top:12px">
@@ -148,6 +150,7 @@
 <script src="version.js"></script>
 <script src="eps-core.js"></script>
 <script src="lib/jsQR-1.4.0.js"></script>
+<script src="js/biblio-partage.js"></script>
 <script src="js/course.js"></script>
 <script src="js/prof.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

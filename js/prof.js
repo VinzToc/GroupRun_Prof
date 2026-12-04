@@ -40,6 +40,25 @@ $('bPjDup').onclick=()=>{const p=JSON.parse(JSON.stringify(PJ()));p.id=RP.uid();
 $('bPjDel').onclick=()=>{if(cfg.projets.length<2)return toast('Il faut garder au moins une séance.',1);if(!confirm('Supprimer la séance « '+PJ().nom+' » ?'))return;
  cfg.projets=cfg.projets.filter(p=>p.id!==cfg.pid);cfg.pid=cfg.projets[0].id;saveCfg();drawPj()};
 
+
+/* ───────── modèles de projet de course (.json, partage et bibliothèque VinZ'Neuron) ───────── */
+const ENUM=(v,L,d)=>L.includes(v)?v:d,NB=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+function projetDepuisModele(o){const q=o&&o.projet;if(!o||o.app!=='grouprun'||!q||typeof q!=='object')throw Error("ce n'est pas un modèle GroupRun");
+ const d=projetDefaut(String(q.nom||o.nom||'Projet importé').slice(0,60));
+ Object.assign(d,{piste:NB(q.piste,10,5000,200),plot:NB(q.plot,0,1000,20),tol:NB(q.tol,0,50,5),depart:ENUM(q.depart,['commun','separe'],'commun'),temps:ENUM(q.temps,['commun','individuel','libre'],'commun'),
+  duree:NB(q.duree,0,36000,720),arret:ENUM(q.arret,['commun','individuel'],'individuel'),format:ENUM(q.format,['unique','series'],'unique'),series:NB(q.series,2,20,3),recup:NB(q.recup,0,3600,120),vit:q.vit!==false,aff:{}});
+ const G=(Array.isArray(q.groupes)?q.groupes:[]).slice(0,8).map((g,i)=>({id:RP.uid(),nom:String(g&&g.nom||'Groupe '+(i+1)).slice(0,30),couleur:/^#[0-9a-f]{6}$/i.test(g&&g.couleur)?g.couleur:RP.COUL[i%RP.COUL.length],vitesse:NB(g&&g.vitesse,0,40,0),duree:NB(g&&g.duree,0,36000,0)}));
+ if(G.length)d.groupes=G;return d}
+function modeleDepuisProjet(P){const q={nom:P.nom,piste:P.piste,plot:P.plot,tol:P.tol,depart:P.depart,temps:P.temps,duree:P.duree,arret:P.arret,format:P.format,series:P.series,recup:P.recup,vit:P.vit!==false,
+  groupes:P.groupes.map(g=>({nom:g.nom,couleur:g.couleur,vitesse:g.vitesse,duree:g.duree}))};
+ return{app:'grouprun',type:'modele',v:1,nom:P.nom,desc:'',projet:q}}
+const resumePj=P=>`${P.piste} m · ${P.format==='series'?nSeries(P)+' séries':'course unique'} · ${P.groupes.length} groupe${P.groupes.length>1?'s':''}`;
+function importerPj(o){const p=projetDepuisModele(o);cfg.projets.push(p);cfg.pid=p.id;saveCfg();drawPj();toast('Projet « '+p.nom+' » importé ✔')}
+$('bPjShare').onclick=()=>{lirePj();const P=PJ(),m=modeleDepuisProjet(P);BIBP.partager({app:'grouprun',appNom:'GroupRun',prefixe:'GroupRun',activite:'Course',nom:P.nom,desc:'',resume:resumePj(P),fichier:m})};
+$('bPjImp').onclick=()=>$('inPj').click();
+$('inPj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importerPj(JSON.parse(await f.text()))}catch(er){toast('Fichier illisible : '+er.message,1)}};
+BIBP.depuisLien(importerPj);
+
 /* ───────── groupes ───────── */
 function calcG(P,g){const o=objG(P,g),out=[];
  if(o.vitesse>0){const tt=RP.cibleTour(o,P);out.push(`Tour <b>${lapTxt(tt)}</b>`);const np=RP.plotsTour(P);if(np)out.push(`Plot <b>${nf(tt/np/1000,1)} s</b>`)}

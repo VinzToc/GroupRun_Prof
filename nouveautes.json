@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.5.0",
+  "date": "2026-12-04",
+  "items": [
+   "Projets de course partageables : boutons « 📤 Partager » (télécharger, envoyer ou proposer à la bibliothèque VinZ'Neuron) et « 📂 Importer » dans la zone Séance."
+  ]
+ },
+ {
   "v": "0.4.3",
   "date": "2026-12-01",
   "items": [
