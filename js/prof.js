@@ -91,12 +91,10 @@ async function chargerEleves(quiet){try{ELEVES=await EPS.all()}catch(e){ELEVES=[
  if(cfg.classe&&!C.has(cfg.classe)&&!G.has(cfg.classe))cfg.classe='';
  $('selCl').innerHTML=`<option value="">— Tous les élèves (${ELEVES.length}) —</option>`+(C.size?`<optgroup label="Classes">${s(C).map(c=>`<option${c===cfg.classe?' selected':''}>${esc(c)}</option>`).join('')}</optgroup>`:'')
   +(G.size?`<optgroup label="Groupes d'enseignement">${s(G).map(c=>`<option${c===cfg.classe?' selected':''}>${esc(c)}</option>`).join('')}</optgroup>`:'');
- $('msgEl').textContent=ELEVES.length?(quiet?'':`✅ ${ELEVES.length} élève(s) récupéré(s) depuis Mes Apps EPS.`):'⚠️ Aucun élève sur cet appareil : ouvrez Mes Apps EPS pour importer le fichier Pronote, ou chargez ici le fichier .xlsx / .csv de Mes Apps EPS.';
+ $('msgEl').textContent=ELEVES.length?(quiet?'':`✅ ${ELEVES.length} élève(s) récupéré(s) depuis Mes Apps EPS.`):'⚠️ Aucun élève sur cet appareil : utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau en haut de l\'écran.';
  drawAff()}
 $('selCl').onchange=()=>{cfg.classe=$('selCl').value;saveCfg();drawAff()};
 $('bSync').onclick=()=>chargerEleves(false);
-$('bFile').onclick=()=>$('inFile').click();
-$('inFile').onchange=async()=>{const f=$('inFile').files[0];if(!f)return;try{const r=await EPS.importFile(f);toast(`✅ ${(r.add||0)+(r.upd||0)} élève(s) chargé(s)`);await chargerEleves(true)}catch(e){toast('❌ '+(e.message||e),1)}$('inFile').value=''};
 function drawAff(){const P=PJ(),L=elevesClasse(),G=P.groupes;
  $('nbEl').textContent=L.length+' élève'+(L.length>1?'s':'');$('affVide').hidden=!!L.length;
  const opt=v=>`<option value="">Sans groupe</option>`+G.map(g=>`<option value="${g.id}"${v===g.id?' selected':''}>${esc(g.nom)}</option>`).join('')+`<option value="abs"${v==='abs'?' selected':''}>🚫 Absent / dispensé</option>`;

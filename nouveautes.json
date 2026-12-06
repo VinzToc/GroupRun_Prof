@@ -1,77 +1,84 @@
 [
- {
-  "v": "0.5.1",
-  "date": "2026-12-04",
-  "items": [
-   "Partage par QR code : la fenêtre « Partager » affiche un QR code (une suite de codes si le modèle est volumineux) et le bouton « 📷 Scanner un QR » récupère un modèle depuis l'écran d'un autre appareil, sans réseau."
-  ]
- },
- {
-  "v": "0.5.0",
-  "date": "2026-12-04",
-  "items": [
-   "Projets de course partageables : boutons « 📤 Partager » (télécharger, envoyer ou proposer à la bibliothèque VinZ'Neuron) et « 📂 Importer » dans la zone Séance."
-  ]
- },
- {
-  "v": "0.4.3",
-  "date": "2026-12-01",
-  "items": [
-   "Nouveau logo GroupRun Prof."
-  ]
- },
- {
-  "v": "0.4.1",
-  "date": "2026-11-30",
-  "items": [
-   "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
-  ]
- },
- {
-  "v": "0.4.0",
-  "date": "2026-11-30",
-  "items": [
-   "Logo : mention PROF plus grande et plus visible.",
-   "Bouton « 🧹 Effacer le formulaire » dans l'onglet Préparer.",
-   "Bouton « 🗑 Effacer les données de l'application » dans l'onglet Résultats (avec option pour supprimer aussi la feuille « grouprun » de Mes Apps EPS)."
-  ]
- },
- {
-  "v": "0.3.1",
-  "date": "2026-11-30",
-  "items": [
-   "Répartition des coureurs : nom sur une seule ligne (tronqué si trop long), prénom en dessous.",
-   "Alignement des zones de saisie."
-  ]
- },
- {
-  "v": "0.3.0",
-  "date": "2026-11-30",
-  "items": [
-   "Lecteur de QR code (onglet Résultats) : scannez le QR des élèves pour enregistrer leurs courses dans Mes Apps EPS, sans fichier.",
-   "Liste des résultats reçus, avec export .xlsx ; un élève introuvable dans la base est signalé."
-  ]
- },
- {
-  "v": "0.2.0",
-  "date": "2026-11-30",
-  "items": [
-   "Bouton « ▶ Départ » collectif toujours proposé (même en départs séparés) et bouton « ▶ Départ du groupe » pour chaque groupe.",
-   "10 s après chaque tour compté, la tuile revient au rappel « tour cible · tour en cours ».",
-   "La section « Projet de course » devient « Séance du … » avec un choix de date (date enregistrée avec les résultats).",
-   "Case « Objectif de vitesse » : séances possibles sans objectif de vitesse ; case vitesse vide = pas d'objectif.",
-   "Saisie des durées en minutes avec virgule (12,5 = 12 min 30 s), adaptée au clavier chiffré.",
-   "Répartition : nom sur une ligne, prénom en dessous ; champs vitesse et durée alignés."
-  ]
- },
- {
-  "v": "0.1.0",
-  "date": "2026-11-29",
-  "items": [
-   "Première ébauche de GroupRun Prof : projets de course (piste, plots, départs, temps, arrêt, séries et récupération).",
-   "Groupes de coureurs avec objectifs de vitesse et/ou de durée, repères calculés (temps au tour, au plot, distance cible).",
-   "Une tuile par élève : touche = pause/reprise, appui long = arrêt, boutons − / + Tour / Plot, vitesse moyenne et respect du projet.",
-   "Enregistrement dans Mes Apps EPS (feuille « grouprun ») et export .xlsx."
-  ]
- }
+  {
+    "v": "0.5.2",
+    "date": "2026-12-06",
+    "items": [
+      "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Prof » et « 👥 Import des élèves depuis MesAppsEPS »."
+    ]
+  },
+  {
+    "v": "0.5.1",
+    "date": "2026-12-04",
+    "items": [
+      "Partage par QR code : la fenêtre « Partager » affiche un QR code (une suite de codes si le modèle est volumineux) et le bouton « 📷 Scanner un QR » récupère un modèle depuis l'écran d'un autre appareil, sans réseau."
+    ]
+  },
+  {
+    "v": "0.5.0",
+    "date": "2026-12-04",
+    "items": [
+      "Projets de course partageables : boutons « 📤 Partager » (télécharger, envoyer ou proposer à la bibliothèque VinZ'Neuron) et « 📂 Importer » dans la zone Séance."
+    ]
+  },
+  {
+    "v": "0.4.3",
+    "date": "2026-12-01",
+    "items": [
+      "Nouveau logo GroupRun Prof."
+    ]
+  },
+  {
+    "v": "0.4.1",
+    "date": "2026-11-30",
+    "items": [
+      "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
+    ]
+  },
+  {
+    "v": "0.4.0",
+    "date": "2026-11-30",
+    "items": [
+      "Logo : mention PROF plus grande et plus visible.",
+      "Bouton « 🧹 Effacer le formulaire » dans l'onglet Préparer.",
+      "Bouton « 🗑 Effacer les données de l'application » dans l'onglet Résultats (avec option pour supprimer aussi la feuille « grouprun » de Mes Apps EPS)."
+    ]
+  },
+  {
+    "v": "0.3.1",
+    "date": "2026-11-30",
+    "items": [
+      "Répartition des coureurs : nom sur une seule ligne (tronqué si trop long), prénom en dessous.",
+      "Alignement des zones de saisie."
+    ]
+  },
+  {
+    "v": "0.3.0",
+    "date": "2026-11-30",
+    "items": [
+      "Lecteur de QR code (onglet Résultats) : scannez le QR des élèves pour enregistrer leurs courses dans Mes Apps EPS, sans fichier.",
+      "Liste des résultats reçus, avec export .xlsx ; un élève introuvable dans la base est signalé."
+    ]
+  },
+  {
+    "v": "0.2.0",
+    "date": "2026-11-30",
+    "items": [
+      "Bouton « ▶ Départ » collectif toujours proposé (même en départs séparés) et bouton « ▶ Départ du groupe » pour chaque groupe.",
+      "10 s après chaque tour compté, la tuile revient au rappel « tour cible · tour en cours ».",
+      "La section « Projet de course » devient « Séance du … » avec un choix de date (date enregistrée avec les résultats).",
+      "Case « Objectif de vitesse » : séances possibles sans objectif de vitesse ; case vitesse vide = pas d'objectif.",
+      "Saisie des durées en minutes avec virgule (12,5 = 12 min 30 s), adaptée au clavier chiffré.",
+      "Répartition : nom sur une ligne, prénom en dessous ; champs vitesse et durée alignés."
+    ]
+  },
+  {
+    "v": "0.1.0",
+    "date": "2026-11-29",
+    "items": [
+      "Première ébauche de GroupRun Prof : projets de course (piste, plots, départs, temps, arrêt, séries et récupération).",
+      "Groupes de coureurs avec objectifs de vitesse et/ou de durée, repères calculés (temps au tour, au plot, distance cible).",
+      "Une tuile par élève : touche = pause/reprise, appui long = arrêt, boutons − / + Tour / Plot, vitesse moyenne et respect du projet.",
+      "Enregistrement dans Mes Apps EPS (feuille « grouprun ») et export .xlsx."
+    ]
+  }
 ]

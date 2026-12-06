@@ -28,9 +28,7 @@
    <label>Classe ou groupe<select id="selCl"></select></label>
   </div>
   <div class="row">
-   <button class="btn b sm" id="bSync">🔄 Récupérer la liste de Mes Apps EPS</button>
-   <button class="btn r sm" id="bFile">📂 Charger un fichier (.xlsx / .csv)</button>
-   <input type="file" id="inFile" accept=".xlsx,.csv,text/csv" hidden>
+   <button class="btn b sm" id="bSync">🔄 Actualiser la liste</button>
   </div>
   <div class="msg" id="msgEl"></div>
  </div>
@@ -155,6 +153,7 @@
 <script src="js/prof.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script src="nouveautes.js" defer></script>
+<script src="portail-barre.js" data-pdc="prof" defer></script>
 <script src="footer.js" data-pdc="prof" defer></script>
 </body>
 </html>
