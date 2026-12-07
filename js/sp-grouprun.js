@@ -16,4 +16,5 @@ window.spGroupRun=()=>{const L=GR.courses().filter(c=>c.runners.some(r=>r.S.some
   sub:`${c.runners.filter(r=>r.S.some(s=>s.fin)).length} élève(s) avec au moins une série terminée`,go:()=>envoyer(c)}))});
  const s=document.getElementById('spl'),cur=L.findIndex(c=>c.id===GR.sel());if(s&&cur>=0){s.value=cur;s.dispatchEvent(new Event('change'))}};
 document.getElementById('bSps')?.addEventListener('click',()=>spGroupRun());
+SPSend.auto(()=>spGroupRun());
 })();
