@@ -121,6 +121,7 @@
    <div class="wrap"><table><thead><tr><th>Élève</th><th>Groupe</th><th>Série</th><th class="n">Durée</th><th class="n">Tours</th><th class="n">Distance</th><th class="n">V moy</th><th>Objectif</th><th class="n">Écart</th><th>Projet</th></tr></thead><tbody id="resTb"></tbody></table></div>
    <div class="row">
     <button class="btn" id="bSave">💾 Enregistrer dans Mes Apps EPS</button>
+    <button class="btn" id="bSps" style="background:#0f7b6c;color:#fff">📤 Envoyer vers SuiviProf</button>
     <button class="btn b" id="bXlsx">📤 Exporter .xlsx</button>
     <button class="btn r sm" id="bHDel">🗑 Supprimer cette course</button>
    </div>
@@ -151,6 +152,8 @@
 <script src="js/biblio-partage.js"></script>
 <script src="js/course.js"></script>
 <script src="js/prof.js"></script>
+<script src="sp-send.js"></script>
+<script src="js/sp-grouprun.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <script src="nouveautes.js" defer></script>
 <script src="portail-barre.js" data-pdc="prof" defer></script>

@@ -33,7 +33,7 @@ const dist=(s,P)=>s.laps*P.piste+s.plots*P.plot;
 
 /* ── actions ── */
 function start(r,t){if(r.st==='idle'||r.st==='ready'){r.st='run';r.since=t;return true}return false}
-function pause(r,t){if(r.st==='run'){cur(r).t+=t-r.since;r.st='pause';return true}return false}
+function pause(r,t){if(r.st==='run'){const s=cur(r);s.t+=t-r.since;s.np=(s.np||0)+1;r.st='pause';return true}return false}
 function resume(r,t){if(r.st==='pause'){r.st='run';r.since=t;return true}return false}
 /* Termine la série en cours → récupération (s'il reste des séries) ou arrêt définitif */
 function endSerie(r,P,t,exact){if(r.st!=='run'&&r.st!=='pause')return false;const s=cur(r);
@@ -85,7 +85,7 @@ function direct(r,P,t,o){const s=cur(r),tol=P.tol>=0?P.tol:5,run=r.st==='run'||r
 /* Ligne d'enregistrement (même format pour le prof et l'élève → feuille « grouprun ») */
 function ligne(r,s,i,P,x){const b=bilan(r,s,P);return Object.assign({Date:x.date||today(),Heure:x.heure||heure(),'Séance':P.nom||'',Groupe:r.gnom||'',
  'Série':(P.series||1)>1?(i+1)+'/'+P.series:'Unique','Piste (m)':P.piste,'Durée':fmt(s.t),'Durée (s)':Math.round(s.t/1000),Tours:s.laps,Plots:s.plots,
- 'Distance (m)':Math.round(b.d),'Vitesse (km/h)':Math.round(b.v*10)/10,'Obj. durée':durTxt(r.duree)||'—','Obj. vitesse (km/h)':r.vitesse>0?r.vitesse:'—',
+ 'Distance (m)':Math.round(b.d),'Arrêts':s.np||0,'Vitesse (km/h)':Math.round(b.v*10)/10,'Obj. durée':durTxt(r.duree)||'—','Obj. vitesse (km/h)':r.vitesse>0?r.vitesse:'—',
  'Écart vitesse (%)':b.ecart!=null?Math.round(b.ecart*10)/10:'—','Respect du projet':b.txt},x.extra||{})}
 
 /* ── tuile ── h = {tap(r), long(r), moins(r), plus(r), plot(r)} ; renvoie {el, up(t)} */

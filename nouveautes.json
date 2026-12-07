@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.6.0",
+    "date": "2026-12-07",
+    "items": [
+      "Nouveau bouton « 📤 Envoyer vers SuiviProf » (onglet Résultats) : choisis une course de l'historique (par date), puis la classe et la séance du carnet SuiviProf. Une colonne « Bilan d'application » est créée avec, pour chaque élève : distance courue, temps total, vitesse moyenne, nombre d'arrêts (et projet respecté si un objectif est fixé). Les arrêts (mises en pause du chrono) sont désormais comptés à chaque série et ajoutés aux données enregistrées."
+    ]
+  },
+  {
     "v": "0.5.3",
     "date": "2026-12-06",
     "items": [

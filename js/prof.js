@@ -200,6 +200,7 @@ function drawRes(){const L=courses();$('resVide').hidden=!!L.length;$('resOn').h
  $('msgRes').textContent=c.saved?'✅ Déjà enregistrée dans Mes Apps EPS le '+c.saved+'.':'';$('bHDel').hidden=!c.fin}
 $('selHist').onchange=()=>{selRace=$('selHist').value;drawRes()};
 const courseSel=()=>courses().find(x=>x.id===selRace);
+window.GR={courses:()=>courses(),sel:()=>selRace};/* utilisé par js/sp-grouprun.js (envoi vers SuiviProf) */
 async function enregistrer(c){const P=c.P;let n=0,ko=0;const ids=new Set();
  for(const r of c.runners)for(let i=0;i<r.S.length;i++){const s=r.S[i];if(!s.fin)continue;
   try{await EPS.addLigne(APP,r.id,RP.ligne(Object.assign({},r,{st:'stop'}),s,i,P,{date:c.date,heure:c.heure,extra:{Source:'Prof'}}));n++;ids.add(r.id)}catch(e){ko++}}
